@@ -15,6 +15,7 @@ export-schema = [
   "but-gitlab/export-schema",
   "but-bitbucket/export-schema",
   "but-gitbutler-code/export-schema",
+  "but-gitea/export-schema",
 ]
 
 [lib]
@@ -27,6 +28,7 @@ but-github.workspace = true
 but-gitlab.workspace = true
 but-bitbucket.workspace = true
 but-gitbutler-code.workspace = true
+but-gitea.workspace = true
 but-forge-storage.workspace = true
 but-db.workspace = true
 but-path.workspace = true

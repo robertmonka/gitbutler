@@ -24,6 +24,8 @@ pub mod bitbucket;
 pub mod gitbutler_code;
 
 pub mod branch;
+/// Functions for Gitea authentication.
+pub mod gitea;
 
 pub mod workspace;
 

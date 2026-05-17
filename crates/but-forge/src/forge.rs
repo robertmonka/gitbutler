@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub enum ForgeName {
     GitHub,
     GitLab,
+    Gitea,
     Bitbucket,
     Azure,
     /// GitButler Code, `code.gitbutler.com`. `but` recognises it and signs in to it, but it has
@@ -19,7 +20,7 @@ impl ForgeName {
     /// Forges without one take the unsupported path everywhere instead of reaching for accounts.
     pub fn has_api(&self) -> bool {
         match self {
-            Self::GitHub | Self::GitLab | Self::Bitbucket => true,
+            Self::GitHub | Self::GitLab | Self::Bitbucket | Self::Gitea => true,
             Self::Azure | Self::GitButler => false,
         }
     }
@@ -28,6 +29,7 @@ impl ForgeName {
         match self {
             Self::GitHub => Some("github.com"),
             Self::GitLab => Some("gitlab.com"),
+            Self::Gitea => None,
             Self::Bitbucket => Some("bitbucket.org"),
             Self::Azure => Some("dev.azure.com"),
             Self::GitButler => Some("code.gitbutler.com"),
@@ -47,6 +49,7 @@ impl ForgeName {
         match value.trim().to_ascii_lowercase().as_str() {
             "github" => Some(ForgeName::GitHub),
             "gitlab" => Some(ForgeName::GitLab),
+            "gitea" => Some(ForgeName::Gitea),
             "bitbucket" => Some(ForgeName::Bitbucket),
             "azure" => Some(ForgeName::Azure),
             "gitbutler" => Some(ForgeName::GitButler),
@@ -138,6 +141,7 @@ pub enum ForgeUser {
     GitLab(but_gitlab::GitlabAccountIdentifier),
     Bitbucket(but_bitbucket::BitbucketAccountIdentifier),
     GitButler(but_gitbutler_code::GitbutlerCodeAccountIdentifier),
+    Gitea(but_gitea::GiteaAccountIdentifier),
 }
 #[cfg(feature = "export-schema")]
 but_schemars::register_sdk_type!(ForgeUser);
@@ -161,12 +165,19 @@ impl ForgeUser {
             _ => None,
         }
     }
+    pub fn gitea(&self) -> Option<&but_gitea::GiteaAccountIdentifier> {
+        match self {
+            ForgeUser::Gitea(id) => Some(id),
+            _ => None,
+        }
+    }
     pub fn forge_name(&self) -> ForgeName {
         match self {
             ForgeUser::GitHub(_) => ForgeName::GitHub,
             ForgeUser::GitLab(_) => ForgeName::GitLab,
             ForgeUser::Bitbucket(_) => ForgeName::Bitbucket,
             ForgeUser::GitButler(_) => ForgeName::GitButler,
+            ForgeUser::Gitea(_) => ForgeName::Gitea,
         }
     }
     /// The enterprise/self-hosted instance host, when the account has one.
@@ -176,6 +187,7 @@ impl ForgeUser {
             ForgeUser::GitLab(id) => id.custom_host(),
             ForgeUser::Bitbucket(id) => id.custom_host(),
             ForgeUser::GitButler(id) => id.custom_host(),
+            ForgeUser::Gitea(id) => id.custom_host(),
         }
     }
 }
