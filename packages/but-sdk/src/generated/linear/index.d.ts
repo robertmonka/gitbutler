@@ -1041,7 +1041,7 @@ export type ForgeInfo = {
 };
 
 /** Supported git forge types */
-export type ForgeName = "github" | "gitlab" | "bitbucket" | "azure" | "gitbutler";
+export type ForgeName = "github" | "gitlab" | "gitea" | "bitbucket" | "azure" | "gitbutler";
 
 /**
  * Represents a review (pull request/merge request) from a forge platform (GitHub, GitLab, etc.).
@@ -1293,6 +1293,9 @@ export type ForgeUser = {
 } | {
   provider: "gitbutler";
   details: GitbutlerCodeAccountIdentifier;
+} | {
+  provider: "gitea";
+  details: GiteaAccountIdentifier;
 };
 
 /**
@@ -1341,6 +1344,49 @@ export type GitbutlerCodeAccountIdentifier = {
   info: {
     username: string;
   };
+};
+
+/** A stored Gitea account identifier. */
+export type GiteaAccountIdentifier = {
+  type: "selfHosted";
+  info: {
+    /** The Gitea username. */
+    username: string;
+    /** The normalized Gitea API instance URL. */
+    host: string;
+    /** Optional web UI base URL for browser links when it differs from [`host`]. */
+    view_host: string | null;
+  };
+};
+
+/** Serializable version of [`AuthStatusResponse`] with exposed access token. */
+export type GiteaAuthStatusResponseSensitive = {
+  /** The Gitea access token as a plain string. */
+  accessToken: string;
+  /** The Gitea username. */
+  username: string;
+  /** The user's display name, if available. */
+  name: string | null;
+  /** The user's email address, if available. */
+  email: string | null;
+  /** The normalized Gitea API instance URL. */
+  host: string;
+  /** Optional web UI base URL for browser links. */
+  viewHost: string | null;
+};
+
+/** Serializable version of [`AuthenticatedUser`] with exposed access token. */
+export type GiteaAuthenticatedUserSensitive = {
+  /** The Gitea access token as a plain string. */
+  accessToken: string;
+  /** The Gitea username. */
+  username: string;
+  /** URL to the user's avatar image, if available. */
+  avatarUrl: string | null;
+  /** The user's display name, if available. */
+  name: string | null;
+  /** The user's email address, if available. */
+  email: string | null;
 };
 
 export type GithubAccountIdentifier = {
