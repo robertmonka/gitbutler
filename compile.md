@@ -43,7 +43,7 @@ What it does:
 
 - `~/.local/bin/but` is a symlink to `target/release/but` (via `mkOutOfStoreSymlink` in Home Manager).
 - `~/.local/bin/gitbutler-tauri` is a wrapper that sets `LD_LIBRARY_PATH` / GIO / GStreamer and execs `target/release/gitbutler-tauri`. The wrapper plus `system.extraDependencies` keep webkitgtk in the Nix store so weekly GC cannot break the GUI.
-- Activation `gitbutlerAgentSkills` runs `but skill install --global --path …` for Claude, Codex, Cursor, and Kimi (not GitHub Copilot).
+- Activation `gitbutlerAgentSkills` runs `but skill install --global --path …` for Claude, Codex, Cursor, Kimi, and `~/.agents` (not GitHub Copilot). It does the same with the Windows `but.exe` for the Windows Claude, Codex, Cursor, and `~/.agents` profiles, each compared against the stamp of its own binary.
 - Skill content comes from the **embedded skill inside the freshly built `but` binary** (`crates/but/skill/` at compile time), not from loose repo files.
 - Activation computes the SHA-256 of `~/.local/bin/but` at runtime and compares it to `.but_skill_stamp` in each skill directory. When `but` is rebuilt, the hash changes and the next `nixos-rebuild switch` reinstalls the skill automatically. **No manual version bump is needed** (unlike `graphifyVersion` for the graphify skill).
 - Activation also refreshes agent steering from `gitbutlerAgentPolicy` in `/etc/nixos/configuration.nix` into `~/.cursor/rules/gitbutler.mdc` and the Nix-managed blocks in Claude / Codex / Kimi instruction files. That policy keeps the hard local-only rules (no push / no PR / no `but land`, own branch, HARD BAN on other agents' WIP) and adds the chosen workflow preferences: amend small follow-ups into the matching commit, suggest splitting mixed commits, auto-update from the target with `but pull` (with `--check` when other agents' branches are applied), and commit checkpoints after each turn.
@@ -148,6 +148,7 @@ What it does:
 
 - Skill content comes from the **embedded skill inside the freshly built `but.exe`** (`crates/but/skill/` at compile time), not from loose repo files.
 - `.but_skill_stamp` stores the SHA-256 of `but.exe` so you can skip reinstall when the binary has not changed.
+- The next `nixos-rebuild switch` in WSL runs the same install whenever a stamp differs from the `but.exe` hash.
 
 Verify:
 
